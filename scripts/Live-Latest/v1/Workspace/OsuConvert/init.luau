@@ -38,6 +38,12 @@ local function fnv1a(str: string): number
 	return hash
 end
 
+if IS_GAME_RUNNING then
+	require(workspace.GameDataCleanup).AddCallback(function()
+		CachedData = {}
+	end)
+end
+
 return function(FileType,Beatmap,DelayedTime,isReturnDifficulty,metadataonly,modData:ModData)
 	local OsuData = Beatmap
 	local cacheId = -1

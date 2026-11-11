@@ -3990,39 +3990,34 @@ if coreConfig.AutoPlay == false and coreConfig.ReplayMode ~= true and isSpectati
 		M1 = 0, M2 = 0
 	}
 
-	task.spawn(function()
-		UserInputService.InputBegan:Connect(function(data)
-			if data.KeyCode == Key1Input and not IsTouchDeviceActive() then
-				MouseHitEvent:Fire(SecurityKey,1)
-			elseif data.KeyCode == Key2Input and not (IsTouchDeviceActive()) then
-				MouseHitEvent:Fire(SecurityKey,2)
-			elseif data.UserInputType == Enum.UserInputType.MouseButton1 and coreConfig.MouseButtonEnabled == true and not (IsTouchDeviceActive()) then
-				if os.clock() - lastMouseHit.M1 >= limit then
-					MouseHitEvent:Fire(SecurityKey,3)
-					lastMouseHit.M1 = os.clock()
-				end
-			elseif data.UserInputType == Enum.UserInputType.MouseButton2 and coreConfig.MouseButtonEnabled == true and not (IsTouchDeviceActive()) then
-				if os.clock() - lastMouseHit.M2 >= limit then
-					MouseHitEvent:Fire(SecurityKey,4)
-					lastMouseHit.M1 = os.clock()
-				end
+	UserInputService.InputBegan:Connect(function(data)
+		if data.KeyCode == Key1Input and not IsTouchDeviceActive() then
+			MouseHitEvent:Fire(SecurityKey,1)
+		elseif data.KeyCode == Key2Input and not (IsTouchDeviceActive()) then
+			MouseHitEvent:Fire(SecurityKey,2)
+		elseif data.UserInputType == Enum.UserInputType.MouseButton1 and coreConfig.MouseButtonEnabled == true and not (IsTouchDeviceActive()) then
+			if os.clock() - lastMouseHit.M1 >= limit then
+				MouseHitEvent:Fire(SecurityKey,3)
+				lastMouseHit.M1 = os.clock()
 			end
-		end)
+		elseif data.UserInputType == Enum.UserInputType.MouseButton2 and coreConfig.MouseButtonEnabled == true and not (IsTouchDeviceActive()) then
+			if os.clock() - lastMouseHit.M2 >= limit then
+				MouseHitEvent:Fire(SecurityKey,4)
+				lastMouseHit.M1 = os.clock()
+			end
+		end
 	end)
 
-	task.spawn(function()
-		UserInputService.InputEnded:Connect(function(data)
-			if data.KeyCode == Key1Input then
-				MouseHitEndEvent:Fire(SecurityKey,1)
-			elseif data.KeyCode == Key2Input then
-				MouseHitEndEvent:Fire(SecurityKey,2)
-			elseif data.UserInputType == Enum.UserInputType.MouseButton1 and coreConfig.MouseButtonEnabled == true then
-				MouseHitEndEvent:Fire(SecurityKey,3)
-			elseif data.UserInputType == Enum.UserInputType.MouseButton2 and coreConfig.MouseButtonEnabled == true then
-				MouseHitEndEvent:Fire(SecurityKey,4)
-			end
-		end)
-
+	UserInputService.InputEnded:Connect(function(data)
+		if data.KeyCode == Key1Input then
+			MouseHitEndEvent:Fire(SecurityKey,1)
+		elseif data.KeyCode == Key2Input then
+			MouseHitEndEvent:Fire(SecurityKey,2)
+		elseif data.UserInputType == Enum.UserInputType.MouseButton1 and coreConfig.MouseButtonEnabled == true then
+			MouseHitEndEvent:Fire(SecurityKey,3)
+		elseif data.UserInputType == Enum.UserInputType.MouseButton2 and coreConfig.MouseButtonEnabled == true then
+			MouseHitEndEvent:Fire(SecurityKey,4)
+		end
 	end)
 
 	local function ScanforNearbyObj(Pos)
