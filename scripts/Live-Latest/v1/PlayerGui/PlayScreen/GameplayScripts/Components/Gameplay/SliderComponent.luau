@@ -325,6 +325,7 @@ function Slider.new(curvePoint:{ [any]: Vector2}, tickData:{{number}}, slideCoun
 				local objOuter = data.OuterObject
 				local tStart = data.Start
 				local tEnd = tStart+data.Duration
+							
 				if t >= tStart then
 					obj.Visible = true
 					objOuter.Visible = true
@@ -332,7 +333,7 @@ function Slider.new(curvePoint:{ [any]: Vector2}, tickData:{{number}}, slideCoun
 					obj.Body.Overlay.Size = UDim2.fromScale(Ratio,1)
 					objOuter.Body.Overlay.Size = UDim2.fromScale(Ratio,1)
 					lastRotation = Rotate180(data.Rotation)
-			else
+				else
 					obj.Visible = false
 					objOuter.Visible = false
 				end

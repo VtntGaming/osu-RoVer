@@ -509,8 +509,12 @@ function ChooseSet(MapFrame,Data,CustomDiffOrder,CustomMapID,DoNotLoadMap)
 		NavigationSwitching = true
 
 		local KeyCode = data.KeyCode
-		if KeyCode == Enum.KeyCode.Up or KeyCode == Enum.KeyCode.Down then
-			if KeyCode == Enum.KeyCode.Down then
+		if KeyCode == Enum.KeyCode.Up 
+			or KeyCode == Enum.KeyCode.Down 
+			or KeyCode == Enum.KeyCode.DPadUp
+			or KeyCode == Enum.KeyCode.DPadDown 
+		then
+			if KeyCode == Enum.KeyCode.Down or KeyCode == Enum.KeyCode.DPadDown then
 				if CurrentSetDiffOrder > 1 then
 					CurrentSetDiffOrder -= 1
 				else
@@ -526,7 +530,7 @@ function ChooseSet(MapFrame,Data,CustomDiffOrder,CustomMapID,DoNotLoadMap)
 					NavigationSwitching = false
 					return
 				end
-			elseif KeyCode == Enum.KeyCode.Up then
+			elseif KeyCode == Enum.KeyCode.Up or KeyCode == Enum.KeyCode.DPadUp then
 				if CurrentSetDiffOrder < #diffListing then
 					CurrentSetDiffOrder += 1
 				else
@@ -721,6 +725,7 @@ function UpdateConnection()
 			return
 		end
 
+		game.Players.LocalPlayer.PlayerGui:WaitForChild("PlayScreen").AnalyticProgressionJourney:Fire("Opened map listing")
 		AnimationProcessing = true
 		isOpen = true
 		VisibleValue.Value = true
@@ -907,20 +912,24 @@ UserInputService.InputBegan:Connect(function(data)
 	NavigationSwitching = true
 
 	local KeyCode = data.KeyCode
-	if KeyCode == Enum.KeyCode.Left or KeyCode == Enum.KeyCode.Right then
+	if KeyCode == Enum.KeyCode.Left 
+		or KeyCode == Enum.KeyCode.Right 
+		or KeyCode == Enum.KeyCode.DPadLeft
+		or KeyCode == Enum.KeyCode.DPadRight  
+	then
 		local SetOrder = GetSetOrder(CurrentChoosing)
 
 		if not SetOrder then
 			return
 		end
 
-		if KeyCode == Enum.KeyCode.Left then
+		if KeyCode == Enum.KeyCode.Left or KeyCode == Enum.KeyCode.DPadLeft then
 			if SetOrder > 1 then
 				SetOrder -= 1
 			else
 				SetOrder = #SortData[CurrentSort]
 			end
-		elseif KeyCode == Enum.KeyCode.Right then
+		elseif KeyCode == Enum.KeyCode.Right or KeyCode == Enum.KeyCode.DPadRight then
 			if SetOrder < #SortData[CurrentSort] then
 				SetOrder += 1
 			else
@@ -1003,9 +1012,11 @@ OptionFrame.MainFrame.Settings.Hitbox.MouseButton1Click:Connect(function()
 	PlayerGui.ModSelection.MainFrame.Scripts.SetEnabled:Fire(true)
 end)
 
-
-
-
+UserInputService.InputBegan:Connect(function(input)
+	if input.KeyCode == Enum.KeyCode.ButtonB then
+		CloseFrame()
+	end
+end)
 
 -- Sort, search maps
 local CurrentSortType = 1

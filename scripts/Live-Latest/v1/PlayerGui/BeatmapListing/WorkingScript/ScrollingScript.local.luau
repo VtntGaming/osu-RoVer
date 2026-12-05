@@ -190,6 +190,7 @@ UserInputService.InputEnded:Connect(function(input)
 end)
 
 local LastTick = 0
+local ConsoleSpeed = 0
 
 UserInputService.InputChanged:Connect(function(input)
 	if script.Parent.Parent.Parent.Parent.Enabled == false then return end
@@ -205,6 +206,26 @@ UserInputService.InputChanged:Connect(function(input)
 		local MaxSize = ListingFrame.AbsoluteCanvasSize.Y - ListingFrame.AbsoluteWindowSize.Y
 		CanvasPosY = math.clamp(CanvasPosY, 0, MaxSize)
 		TweenService:Create(ListingFrame,TweenInfo.new(0.25,Enum.EasingStyle.Quart,Enum.EasingDirection.Out),{CanvasPosition = Vector2.new(0,CanvasPosY)}):Play()
+	elseif input.KeyCode == Enum.KeyCode.Thumbstick1 or input.KeyCode == Enum.KeyCode.Thumbstick2 then
+		ConsoleSpeed = input.Position.Y
+	end
+end)
+
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(function()
+	if UserInputService.PreferredInput ~= Enum.PreferredInput.Gamepad then
+		ConsoleSpeed = 0
+	end
+end)
+
+task.spawn(function()
+	while true do
+		local dt = task.wait()
+		if script.Parent.Parent.Parent.Parent.Enabled == false then continue end
+		
+		if ConsoleSpeed ~= 0 then
+			CanvasPosY -= ConsoleSpeed*dt*workspace.CurrentCamera.ViewportSize.Y
+			TweenService:Create(ListingFrame,TweenInfo.new(0.25,Enum.EasingStyle.Quart,Enum.EasingDirection.Out),{CanvasPosition = Vector2.new(0,CanvasPosY)}):Play()
+		end
 	end
 end)
 

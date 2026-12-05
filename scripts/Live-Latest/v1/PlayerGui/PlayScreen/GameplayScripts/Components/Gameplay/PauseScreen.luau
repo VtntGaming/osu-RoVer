@@ -89,6 +89,7 @@ function pauseScreen.Toggle(newState: boolean, isFail: boolean?, args: Args)
 			setButtonVisible(PauseFrame.ContinueBeatmap, true)
 			setPos(PauseFrame.ContinueBeatmap, RENDER_POS.Enable[tostring(isFail)].Continue, true, 0.3)
 			PauseFrame.ContinueBeatmap.Visible = true
+			game.Players.LocalPlayer.PlayerGui:WaitForChild("PlayScreen").AnalyticProgressionJourney:Fire("Did pause")
 		else
 			setButtonVisible(PauseFrame.ContinueBeatmap, false, true)
 		end

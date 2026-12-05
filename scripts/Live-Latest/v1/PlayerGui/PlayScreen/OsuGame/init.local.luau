@@ -2002,7 +2002,7 @@ function AnimateStartButton()
 	TweenService:Create(StartButton,TweenInfo.new(1,Enum.EasingStyle.Quart,Enum.EasingDirection.Out),{Size = UDim2.new(0.3,0,0.3,0),BackgroundTransparency = 0.75}):Play()
 end
 
-script.Parent.Parent.BG.StartButton.MouseButton1Click:Connect(function()
+local function TriggerPlayButton()
 	if PlaybuttonTriggered == false then
 		local DefaultBackgroundTrans = 1-GameSettingManage.getSettings:Invoke("BGDim")*0.01
 		if not PlayerGui.MenuInterface.MultiplayerPanel.MultiplayerScript.MultiplayerRoom.Disabled then
@@ -2037,6 +2037,20 @@ script.Parent.Parent.BG.StartButton.MouseButton1Click:Connect(function()
 		StreamingLoop:AddLoop(function() return not BeatmapStarted end, 0.5, function()
 			script.Parent.StartGame:Fire()
 		end)
+	end
+end
+
+script.Parent.Parent.BG.StartButton.MouseButton1Click:Connect(function()
+	TriggerPlayButton()
+end)
+
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+	if gameProcessed then
+		return
+	end
+	
+	if input.KeyCode == Enum.KeyCode.ButtonY then
+		TriggerPlayButton()
 	end
 end)
 
@@ -2219,7 +2233,18 @@ script.Parent.MultiplayerData.StartGame.Event:Connect(function(Host,Rule,MapData
 	script.Parent.StartGame:Fire()
 end)
 
+local JourneyId = HttpService:GenerateGUID()
+
+script.Parent.AnalyticProgressionJourney.Event:Connect(function(nodeName: string)
+	game.ReplicatedStorage.AnalyticJourneyEvent:FireServer("Player_Progression", nodeName, JourneyId)
+end)
+
 game.ReplicatedStorage.Gameplay.UpdateStatus:FireServer(1)
+if StartupState == "FastRestart" then
+	game.ReplicatedStorage.AnalyticJourneyEvent:FireServer("Player_Progression", "Player retrying", JourneyId)
+else
+	game.ReplicatedStorage.AnalyticJourneyEvent:FireServer("Player_Progression", "The start", JourneyId)	
+end
 
 Instance.new("BoolValue",script.Parent).Name = "ReadyToStart"
 StateReady = true
@@ -2384,6 +2409,8 @@ coreConfig.LiveDifficultyDisplay = SavedGameSettings.LiveDifficultyOverlay
 coreConfig.Hit300Display = SavedGameSettings.ShowHit300
 Key1Input = Enum.KeyCode:FromName(SavedGameSettings.LeftKey)
 Key2Input = Enum.KeyCode:FromName(SavedGameSettings.RightKey)
+ConsoleKey1Input = Enum.KeyCode.ButtonX
+ConsoleKey2Input = Enum.KeyCode.ButtonY
 coreConfig.DefaultBackgroundTrans = 1-(SavedGameSettings.BGDim * 0.01)
 EnableSliderShadow = SavedGameSettings.EnableSliderShadow
 KeyHistoryOverlayEnabled = SavedGameSettings.KeyHistoryOverlay
@@ -2997,13 +3024,40 @@ local RankedRequirement = {
 }
 
 task.spawn(function()
-	task.wait(2)
 	for _,Requirement in pairs(RankedRequirement) do
 		if not Requirement then
 			PlayRanked = false
 			break
 		end
 	end
+
+	if PlayRanked then
+		if coreConfig.OnMultiplayer then
+			script.Parent.AnalyticProgressionJourney:Fire("Multiplayer Play")
+		else
+			script.Parent.AnalyticProgressionJourney:Fire("Solo Play")		
+		end
+	elseif coreConfig.AutoPlay then
+		script.Parent.AnalyticProgressionJourney:Fire("Watching an autoplay")
+	elseif coreConfig.ReplayMode then
+		script.Parent.AnalyticProgressionJourney:Fire("Watching a Replay")	
+	elseif isSpectating then
+		script.Parent.AnalyticProgressionJourney:Fire("Spectating someone")
+	elseif not coreConfig.OnMultiplayer then
+		script.Parent.AnalyticProgressionJourney:Fire("Solo Play")	-- Return back to solo play
+	end
+
+	if coreConfig.HiddenMod 
+		or coreConfig.HardRock
+		or coreConfig.EasyMod
+		or coreConfig.Flashlight
+		or coreConfig.NoFail
+		or (SongSpeed ~= 1)
+	then
+		script.Parent.AnalyticProgressionJourney:Fire("Played with mods")	
+	end
+	
+	task.wait(2)
 
 	script.Parent.UnrankedSign.Visible = not PlayRanked
 end)
@@ -3240,17 +3294,20 @@ function GameOver()
 			game.ReplicatedStorage.AnalyticCustomEvent:FireServer("Failcount", 1, customFields)
 			game.ReplicatedStorage.AnalyticCustomEvent:FireServer("DifficultyFailedDistribution", ReturnData.Difficulty.BeatmapDifficulty, customFields)
 		end
+		
 
 		if coreConfig.OnMultiplayer then
 			if not coreConfig.MultiplayerMatchFailed then
 				coreConfig.MultiplayerMatchFailed = true
 				PlayRanked = false
+				script.Parent.AnalyticProgressionJourney:Fire("Play Fail or Leave")
 				PlayerGui.NotificationPopup.NotificationsPopup.ClientCreateNotification:Fire("You've failed, but you can still continue to play.", Color3.fromRGB(255, 0, 0))
 				return
 			else
 				return
 			end
 		end	
+		script.Parent.AnalyticProgressionJourney:Fire("Play Fail or Leave")
 		PauseScreenUtils.Toggle(false, false, {})	-- Just in case they are doing it....
 		script.Parent.GameplayData.PauseAllowed.Value = false
 
@@ -3900,7 +3957,7 @@ if coreConfig.AutoPlay == false and coreConfig.ReplayMode ~= true and isSpectati
 			local GamepadDelta = Vector2.new(0,0)
 			task.spawn(function()
 				while ScoreResultDisplay == false and task.wait() do
-					if not CursorUnlocked and UserInputService.GamepadEnabled then
+					if not CursorUnlocked and UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
 						local WindowSize = workspace.CurrentCamera.ViewportSize
 						local MouseMovement = GamepadDelta * (tick()-prevtick)
 						local CurrentPos = CursorPosition
@@ -3991,9 +4048,9 @@ if coreConfig.AutoPlay == false and coreConfig.ReplayMode ~= true and isSpectati
 	}
 
 	UserInputService.InputBegan:Connect(function(data)
-		if data.KeyCode == Key1Input and not IsTouchDeviceActive() then
+		if (data.KeyCode == Key1Input or data.KeyCode == ConsoleKey1Input) and not IsTouchDeviceActive() then
 			MouseHitEvent:Fire(SecurityKey,1)
-		elseif data.KeyCode == Key2Input and not (IsTouchDeviceActive()) then
+		elseif (data.KeyCode == Key2Input or data.KeyCode == ConsoleKey2Input) and not (IsTouchDeviceActive()) then
 			MouseHitEvent:Fire(SecurityKey,2)
 		elseif data.UserInputType == Enum.UserInputType.MouseButton1 and coreConfig.MouseButtonEnabled == true and not (IsTouchDeviceActive()) then
 			if os.clock() - lastMouseHit.M1 >= limit then
@@ -4009,9 +4066,9 @@ if coreConfig.AutoPlay == false and coreConfig.ReplayMode ~= true and isSpectati
 	end)
 
 	UserInputService.InputEnded:Connect(function(data)
-		if data.KeyCode == Key1Input then
+		if (data.KeyCode == Key1Input or data.KeyCode == ConsoleKey1Input) then
 			MouseHitEndEvent:Fire(SecurityKey,1)
-		elseif data.KeyCode == Key2Input then
+		elseif (data.KeyCode == Key2Input or data.KeyCode == ConsoleKey2Input) then
 			MouseHitEndEvent:Fire(SecurityKey,2)
 		elseif data.UserInputType == Enum.UserInputType.MouseButton1 and coreConfig.MouseButtonEnabled == true then
 			MouseHitEndEvent:Fire(SecurityKey,3)
@@ -6335,6 +6392,17 @@ end)
 -- Check if pause is allowed
 if not (coreConfig.OnMultiplayer or isSpectating or coreConfig.ReplayMode or coreConfig.AutoPlay) then
 	script.Parent.GameplayData.PauseAllowed.Value = true
+	local function updateVisual()
+		if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
+			script.Parent.RestartGame.Text = "Menu (BtnB)"
+		else
+			script.Parent.RestartGame.Text = "Menu (P/Esc)"
+		end
+	end
+	
+	updateVisual()
+	
+	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(updateVisual)
 else
 	script.Parent.RestartGame.Text = "Menu (Hold)"	-- Hold to exit to main menu
 end
@@ -8181,7 +8249,9 @@ task.wait(0.25)
 script.Parent.Interface.Background.ReturnButton.Visible = false
 script.Parent.Interface.Background.Visible = false
 
-
+if not BeatmapFailed and not coreConfig.MultiplayerMatchFailed then
+	script.Parent.AnalyticProgressionJourney:Fire("Play Finished")
+end
 
 CursorUnlocked = true
 UserInputService.MouseBehavior = Enum.MouseBehavior.Default
