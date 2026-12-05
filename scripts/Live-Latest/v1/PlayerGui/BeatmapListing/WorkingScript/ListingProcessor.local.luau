@@ -719,66 +719,80 @@ local function InitialLoad()
 	end
 end
 
+local function OnTriggered()
+	if AnimationProcessing then
+		return
+	end
+
+	game.Players.LocalPlayer.PlayerGui:WaitForChild("PlayScreen").AnalyticProgressionJourney:Fire("Opened map listing")
+	AnimationProcessing = true
+	isOpen = true
+	VisibleValue.Value = true
+	script.Parent.Parent.Parent.Parent.ClickProtect.Visible = isOpen
+
+	local objList = script.Parent.Parent.Parent:GetChildren()
+	local AnimateFrame = PlayerGui.BeatmapListing.MainFrame_Animation
+	local MainFrame = PlayerGui.BeatmapListing.MainFrame
+	local InnerFrame = MainFrame.MainFrame
+
+	if FirstLoad then
+		InitialLoad()
+	elseif ForceUpdate then
+		ForceUpdate = false
+	end
+
+	MainFrame.Parent.Enabled = true
+	AnimateFrame.GroupTransparency = 1
+	AnimateFrame.Position = UDim2.new(0.25, 0, 0, 0)
+
+	MainFrame.Visible = false
+	AnimateFrame.Visible = true
+
+	for _, obj in pairs(objList) do
+		obj.Parent = AnimateFrame
+	end
+
+	TweenService:Create(AnimateFrame, TweenInfo.new(1, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut), {
+		GroupTransparency = 0,
+		Position = UDim2.new(0, 0, 0, 0)
+	}):Play()
+
+	TweenService:Create(InnerFrame.Title,TweenInfo.new(1.25, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut),{
+		Position = UDim2.new(0,0,0,5)
+	}):Play()
+
+	TweenService:Create(InnerFrame.OptionsFrame,TweenInfo.new(1.5, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut),{
+		Position = UDim2.new(-0.4,0,1,0)
+	}):Play()
+
+
+	wait(1)
+
+	MainFrame.Visible = true
+	AnimateFrame.Visible = false
+
+	for _, obj in pairs(objList) do
+		obj.Parent = MainFrame
+	end
+
+	AnimationProcessing = false	
+end
+
 function UpdateConnection()
 	Connection = ListingButton.MouseButton1Click:Connect(function()
-		if AnimationProcessing then
-			return
-		end
-
-		game.Players.LocalPlayer.PlayerGui:WaitForChild("PlayScreen").AnalyticProgressionJourney:Fire("Opened map listing")
-		AnimationProcessing = true
-		isOpen = true
-		VisibleValue.Value = true
-		script.Parent.Parent.Parent.Parent.ClickProtect.Visible = isOpen
-
-		local objList = script.Parent.Parent.Parent:GetChildren()
-		local AnimateFrame = PlayerGui.BeatmapListing.MainFrame_Animation
-		local MainFrame = PlayerGui.BeatmapListing.MainFrame
-		local InnerFrame = MainFrame.MainFrame
-
-		if FirstLoad then
-			InitialLoad()
-		elseif ForceUpdate then
-			ForceUpdate = false
-		end
-
-		MainFrame.Parent.Enabled = true
-		AnimateFrame.GroupTransparency = 1
-		AnimateFrame.Position = UDim2.new(0.25, 0, 0, 0)
-
-		MainFrame.Visible = false
-		AnimateFrame.Visible = true
-
-		for _, obj in pairs(objList) do
-			obj.Parent = AnimateFrame
-		end
-
-		TweenService:Create(AnimateFrame, TweenInfo.new(1, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut), {
-			GroupTransparency = 0,
-			Position = UDim2.new(0, 0, 0, 0)
-		}):Play()
-		
-		TweenService:Create(InnerFrame.Title,TweenInfo.new(1.25, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut),{
-			Position = UDim2.new(0,0,0,5)
-		}):Play()
-		
-		TweenService:Create(InnerFrame.OptionsFrame,TweenInfo.new(1.5, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut),{
-			Position = UDim2.new(-0.4,0,1,0)
-		}):Play()
-		
-
-		wait(1)
-
-		MainFrame.Visible = true
-		AnimateFrame.Visible = false
-
-		for _, obj in pairs(objList) do
-			obj.Parent = MainFrame
-		end
-
-		AnimationProcessing = false
+		OnTriggered()
 	end)
 end
+
+UserInputService.InputBegan:Connect(function(input)
+	if isOpen then
+		return
+	end
+	
+	if input.KeyCode == Enum.KeyCode.ButtonL1 then
+		OnTriggered()		
+	end
+end)
 
 script.Parent.MPForceUpdate.Event:Connect(function()
 	if isOpen then

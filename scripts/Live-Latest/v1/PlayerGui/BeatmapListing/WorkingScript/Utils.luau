@@ -43,7 +43,7 @@ end
 function calculatedRecommended(avgPS:number):(number)
 	local baseDiff = math.min(calculateRating(avgPS * 0.7), MAX_VALUE)
 
-	return baseDiff + 0.5
+	return baseDiff
 end
 
 function Utils.GetRecommendedDifficulty(): number
