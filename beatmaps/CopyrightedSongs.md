@@ -56,3 +56,6 @@
 - HyuN feat. LyuU - Cross Over
 - GALNERYUS - WINGS OF JUSTICE
 - PassCode - Ray
+- TAK - Bavaroa feat. Hatsune Miku
+- TAK - PPPP feat. Hatsune Miku, Kasane Teto
+- takehirotei - Chocolate Scramble
