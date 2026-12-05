@@ -25,6 +25,7 @@ local CurrentDiffChoosing
 local CurrentDiffChoosingID = 0
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
+local Debris = game:GetService("Debris")
 local ExternalFunction_Actor = game.Players.LocalPlayer.PlayerScripts.ExternalFunction_Actor
 
 local TargetListingFolder = workspace.Beatmaps
@@ -288,6 +289,8 @@ function GetSetOrder(MapFrame)
 	end
 end
 
+local ActiveFrames = {}
+
 function ChooseSet(MapFrame,Data,CustomDiffOrder,CustomMapID,DoNotLoadMap)	
 	if #CurrentDiffNameConnection > 0 then
 		for _, c in pairs(CurrentDiffNameConnection) do
@@ -321,10 +324,27 @@ function ChooseSet(MapFrame,Data,CustomDiffOrder,CustomMapID,DoNotLoadMap)
 		else
 			return 
 		end
-		local DiffStoreLocation = CurrentChoosing.MainFrame.DifficultyListing.Actual:FindFirstChild("Base") 
+		
+		
+		local previousDiffStore = CurrentChoosing.MainFrame.DifficultyListing.Actual:FindFirstChild("Base") 
 			or CurrentChoosing.MainFrame.DifficultyListing.Overlay:FindFirstChild("Base")
-		DiffStoreLocation.Parent = CurrentChoosing.MainFrame.DifficultyListing.Overlay
+		previousDiffStore.Parent = CurrentChoosing.MainFrame.DifficultyListing.Overlay
 		local LocalChoosing = CurrentChoosing
+
+		local excluded = previousDiffStore:GetChildren()
+		
+		while #ActiveFrames > 0 do
+			local item = table.remove(ActiveFrames)
+			if not table.find(excluded, item) and item.Parent then
+				item:Destroy()
+			end
+		end
+		
+		table.remove(excluded, table.find(excluded, previousDiffStore:FindFirstChild("UIListLayout")))
+		
+		for _, item in excluded do
+			Debris:AddItem(item, 0.3)
+		end
 		
 		TweenService:Create(CurrentChoosing.MainFrame.DifficultyListing.Overlay, TweenInfo.new(0.25, Enum.EasingStyle.Linear), {GroupTransparency = 1}):Play()
 		
@@ -380,6 +400,7 @@ function ChooseSet(MapFrame,Data,CustomDiffOrder,CustomMapID,DoNotLoadMap)
 
 	for order,diffdata in pairs(diffListing) do
 		local DiffFrame = script.Diff:Clone()
+		table.insert(ActiveFrames, DiffFrame)
 		DiffFrame.Parent = MapFrame.MainFrame.DifficultyListing.Overlay.Base
 		DiffFrame.LayoutOrder = #diffListing-order
 		DiffFrame.ZIndex = order
