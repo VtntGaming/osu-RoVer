@@ -1,0 +1,12 @@
+Update log from V1.50.8 to V1.50.9
+- Lower the difficulty recommendation to leave players more easier map experience
+- Add more compabilities for console device, here's supported keybind:
++ Button R1 (or RB): Open settings
++ Button L1 (or LB): Open map listing
++ DPad Up/Down: Switch difficulties
++ DPad Left/Right: Switch map set up/down
++ Button B: Close panels (Settings, Modifiers, Map listing, ...), Pause the game
++ Button X: Hit key 1
++ Button Y: Hit key 2, Start the game 
+
+- Fixed the bug where if players spam the listing old difficulties still remain visible
