@@ -1,6 +1,7 @@
 local Log = {
 	URL = "https://raw.githubusercontent.com/VtntGaming/osu-RoVer/",
 	Location = {
+		{"V1.50.10","StablePlace/updatelog/V1_50_10.txt"},
 		{"V1.50.9","StablePlace/updatelog/V1_50_9.txt"},
 		{"V1.48","StablePlace/updatelog/V1_48.txt"},
 		{"V1.47","StablePlace/updatelog/V1_47.txt"},
